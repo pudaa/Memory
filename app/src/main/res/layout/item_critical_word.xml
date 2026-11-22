@@ -29,6 +29,14 @@
             android:textColor="@color/theme_text_primary" />
 
         <TextView
+            android:id="@+id/tv_reason"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="12sp"
+            android:textColor="@color/middle_gray"
+            android:layout_marginTop="3dp" />
+
+        <TextView
             android:id="@+id/tv_intervention"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

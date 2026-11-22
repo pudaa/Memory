@@ -9,4 +9,14 @@
         android:id="@+id/word_list_recycler_view"
         android:layout_width="match_parent"
         android:layout_height="match_parent"/>
+
+    <!-- 空态提示：服务端按"阈值集合"返回，空列表是正常结果（收藏/薄弱词共用本布局） -->
+    <TextView
+        android:id="@+id/word_list_empty_view"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:textSize="14sp"
+        android:textColor="@color/middle_gray"
+        android:visibility="gone"/>
 </FrameLayout>

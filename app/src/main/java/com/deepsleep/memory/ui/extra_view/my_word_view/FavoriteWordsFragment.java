@@ -8,6 +8,7 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -46,6 +47,7 @@ public class FavoriteWordsFragment extends Fragment {
 
     private RecyclerView recyclerView;
     private WordListAdapter adapter;
+    private TextView emptyView;
     int userId;
     private String planId = "";
     private String lexiconId = "";
@@ -63,6 +65,7 @@ public class FavoriteWordsFragment extends Fragment {
         View view = inflater.inflate(R.layout.fragment_word_list, container, false);
         recyclerView = view.findViewById(R.id.word_list_recycler_view);
         recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
+        emptyView = view.findViewById(R.id.word_list_empty_view);
         userId = InnerSettingsManager.getInstance(requireContext()).getUserId();
         planId = WordListCacheStore.currentPlanId(requireContext(), userId);
         lexiconId = InnerSettingsManager.getInstance(requireContext()).getCurrentLexiconId(userId);
@@ -103,6 +106,7 @@ public class FavoriteWordsFragment extends Fragment {
 
     private void renderWords(@NonNull List<WordEntry> list) {
         adapter = new WordListAdapter(list);
+        setEmptyHint(list.isEmpty() ? "暂无收藏单词" : null);
         adapter.setOnItemLongClickListener(word -> new MaterialAlertDialogBuilder(requireContext())
                 .setTitle("取消收藏")
                 .setMessage("是否取消收藏？")
@@ -110,6 +114,19 @@ public class FavoriteWordsFragment extends Fragment {
                 .setNegativeButton("取消", (dialog, which) -> dialog.dismiss())
                 .show());
         recyclerView.setAdapter(adapter);
+    }
+
+    /** 空态提示（收藏为空是正常结果；仅请求失败且无缓存时提示重试） */
+    private void setEmptyHint(@Nullable String text) {
+        if (emptyView == null) {
+            return;
+        }
+        if (text == null) {
+            emptyView.setVisibility(View.GONE);
+        } else {
+            emptyView.setText(text);
+            emptyView.setVisibility(View.VISIBLE);
+        }
     }
 
     private void getSampleData() {// 获取收藏单词
@@ -147,6 +164,8 @@ public class FavoriteWordsFragment extends Fragment {
                         Toast.makeText(getContext(),
                                 WordListCacheStore.offlineHint(requireContext(), userId, planId, CacheKind.FAVORITE),
                                 Toast.LENGTH_SHORT).show();
+                    } else {
+                        setEmptyHint("获取失败，请检查网络后重试");
                     }
                 }
             }

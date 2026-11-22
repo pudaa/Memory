@@ -8,6 +8,7 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -41,6 +42,7 @@ public class WeakWordsFragment extends Fragment {
 
     private RecyclerView recyclerView;
     private WordListAdapter adapter;
+    private TextView emptyView;
     int userId;
     private String planId = "";
     private String lexiconId = "";
@@ -57,6 +59,7 @@ public class WeakWordsFragment extends Fragment {
         View view = inflater.inflate(R.layout.fragment_word_list, container, false);
         recyclerView = view.findViewById(R.id.word_list_recycler_view);
         recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
+        emptyView = view.findViewById(R.id.word_list_empty_view);
         userId = InnerSettingsManager.getInstance(requireContext()).getUserId();
         planId = WordListCacheStore.currentPlanId(requireContext(), userId);
         lexiconId = InnerSettingsManager.getInstance(requireContext()).getCurrentLexiconId(userId);
@@ -97,6 +100,23 @@ public class WeakWordsFragment extends Fragment {
     private void renderWords(@NonNull List<WordEntry> list) {
         adapter = new WordListAdapter(list);
         recyclerView.setAdapter(adapter);
+        setEmptyHint(list.isEmpty() ? "暂无薄弱单词" : null);
+    }
+
+    /**
+     * 空态提示。服务端按「阈值集合 + 最多 N 条」返回薄弱词，空列表是正常结果，
+     * 不能当成异常；只有请求失败且无缓存时才提示重试。
+     */
+    private void setEmptyHint(@Nullable String text) {
+        if (emptyView == null) {
+            return;
+        }
+        if (text == null) {
+            emptyView.setVisibility(View.GONE);
+        } else {
+            emptyView.setText(text);
+            emptyView.setVisibility(View.VISIBLE);
+        }
     }
 
     private void getSampleData() {
@@ -131,6 +151,8 @@ public class WeakWordsFragment extends Fragment {
                         Toast.makeText(getContext(),
                                 WordListCacheStore.offlineHint(requireContext(), userId, planId, CacheKind.WEAK),
                                 Toast.LENGTH_SHORT).show();
+                    } else {
+                        setEmptyHint("获取失败，请检查网络后重试");
                     }
                 }
             }

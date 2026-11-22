@@ -644,9 +644,14 @@ public class EvaluationActivity extends AppCompatActivity {
             JSONObject w = words.getJSONObject(i);
             View v = getLayoutInflater().inflate(R.layout.item_critical_word, criticalWordsContainer, false);
             TextView tvWord = v.findViewById(R.id.tv_word);
+            TextView tvReason = v.findViewById(R.id.tv_reason);
             TextView tvIntervention = v.findViewById(R.id.tv_intervention);
 
             tvWord.setText(w.optString("headWord", ""));
+            // 危急词 = 薄弱 ∧ R<30% ∧ 连续失败>3：把判定依据摊开，避免只给结论
+            tvReason.setText(String.format(Locale.getDefault(), "R %.0f%% · D %.1f · 连续失败 %d 次",
+                    w.optDouble("retrievability", 0) * 100, w.optDouble("difficulty", 0),
+                    w.optInt("consecutiveFailures", 0)));
             tvIntervention.setText(w.optString("intervention", "建议强化复习"));
             criticalWordsContainer.addView(v);
         }

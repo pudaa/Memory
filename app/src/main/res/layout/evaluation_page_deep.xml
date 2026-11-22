@@ -84,7 +84,7 @@
         </LinearLayout>
         <TextView
             android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="提取率最低的单词，建议优先复习" android:textSize="12sp"
+            android:text="达到薄弱阈值的单词，按提取率由低到高，最多 10 个" android:textSize="12sp"
             android:textColor="@color/middle_gray" android:layout_marginBottom="12dp" />
 
         <LinearLayout
@@ -107,7 +107,7 @@
         </LinearLayout>
         <TextView
             android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="难度极高且连续出错的单词，需要紧急干预" android:textSize="12sp"
+            android:text="薄弱词中提取率低于 30% 且连续失败超过 3 次，最多 20 个" android:textSize="12sp"
             android:textColor="@color/middle_gray" android:layout_marginBottom="12dp" />
 
         <LinearLayout
