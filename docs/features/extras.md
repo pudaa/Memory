@@ -15,7 +15,8 @@
 - 点词发音走 **有道**（美/英）；
 - 数据源：本地 `lexicon.db`（见 [data-and-storage.md](../data-and-storage.md)）。
 - 三个 Tab（`WordBookPagerAdapter`）：收藏单词（`FavoriteWordsFragment`）/ 薄弱单词（`WeakWordsFragment`）/ 词书浏览（`LexiconBrowseFragment`）；
-- 收藏/薄弱列表先读 `word_list_cache`（离线可用）再拉服务端覆盖；服务端按「阈值集合 + 最多 N 条」返回，**空列表是正常结果**，页面显示空态提示；仅请求失败且无缓存时才提示重试。
+- 收藏/薄弱列表先读 `word_list_cache`（离线可用）再拉服务端覆盖；**空列表是正常结果**，页面显示空态提示，仅请求失败且无缓存时才提示重试；
+- **薄弱单词 Tab 展示完整集合**（服务端 `learning/getWeakWords` 不截断，按可提取性升序）。这是用户查看自己全部薄弱词的唯一入口，客户端不做二次截断；每日一读、AI 上下文、发音跟读与学习报告的 Top-N 榜单才按 N 条截断。
 
 ## 3. 查词（`word_search_view/`）
 
