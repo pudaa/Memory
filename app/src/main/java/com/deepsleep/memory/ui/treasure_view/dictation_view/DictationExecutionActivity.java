@@ -569,8 +569,11 @@ public class DictationExecutionActivity extends AppCompatActivity {
         Toast.makeText(this, "正在识别...", Toast.LENGTH_SHORT).show();
 
         // 新栈：CompositionApi.extractText 经 ApiBridge（multipart 流式上传，字段 image 与历史一致）
+        // 显式声明场景为听写单词（dictation）：服务端据此走手写预处理 + 单词级 PSM，
+        // 不再依赖「文件 <200KB」的尺寸启发式
         ApiBridge.enqueue(MemoryApiClient.composition().extractText(
-                ApiBridge.filePart(this, imageUri, "image", "cropped_image.jpg", "image/jpeg")),
+                ApiBridge.filePart(this, imageUri, "image", "cropped_image.jpg", "image/jpeg"),
+                ApiBridge.formPart("dictation")),
                 handler, MSG_OCR_SUCCESS, MSG_OCR_FAILED, "DictationOCR");
     }
 
@@ -597,10 +600,15 @@ public class DictationExecutionActivity extends AppCompatActivity {
             String text = null;
 
             String code = json.optString("code", "");
+            String mode = "";
             if ("200".equals(code)) {
                 // 标准格式
                 JSONObject data = json.optJSONObject("data");
                 text = data != null ? data.optString("text", "") : "";
+                mode = data != null ? data.optString("mode", "") : "";
+                if (!mode.isEmpty()) {
+                    Log.i("DictationOCR", "服务端场景模式 mode=" + mode);
+                }
             } else if (json.has("text")) {
                 // 扁平格式
                 text = json.optString("text", "");

@@ -19,10 +19,15 @@ import retrofit2.http.Path;
  */
 public interface CompositionApi {
 
-    /** POST /composition/extractText  multipart 文件 image（OCR） */
+    /**
+     * POST /composition/extractText  multipart 文件 image + 场景 mode（OCR）
+     *
+     * @param mode essay（作文整页）| dictation（听写单词）；服务端据此选择预处理策略，
+     *             不传时服务端按历史尺寸启发式兜底
+     */
     @Multipart
     @POST("composition/extractText")
-    Call<ResponseBody> extractText(@Part MultipartBody.Part image);
+    Call<ResponseBody> extractText(@Part MultipartBody.Part image, @Part("mode") RequestBody mode);
 
     /** POST /composition/correctText  Header: userId + text/plain 作文文本 */
     @POST("composition/correctText")

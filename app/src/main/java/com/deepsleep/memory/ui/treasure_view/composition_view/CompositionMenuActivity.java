@@ -223,9 +223,11 @@ public class CompositionMenuActivity extends AppCompatActivity {
         isOcrInProgress = true;
         showOcrProgress();
 
-        // 使用 MemoryApiClient 进行OCR识别
+        // 使用 MemoryApiClient 进行OCR识别；显式声明场景为作文整页（essay），
+        // 避免服务端继续用「文件大小」猜场景
         ApiBridge.enqueue(MemoryApiClient.composition().extractText(
-                ApiBridge.filePart(this, croppedImageUri, "image", "cropped_image.jpg", "image/jpeg")),
+                ApiBridge.filePart(this, croppedImageUri, "image", "cropped_image.jpg", "image/jpeg"),
+                ApiBridge.formPart("essay")),
                 new OCRHandler(), msg_success, msg_failed, "ExtractText");
     }
 
